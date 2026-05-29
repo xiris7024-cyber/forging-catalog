@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beijing LumiCetus Technology Co., Ltd. - Forged Wheel Rim Catalog</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#f0f2f5;color:#333}
+header{background:linear-gradient(135deg,#1a237e,#283593);color:#fff;padding:32px 0;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+header h1{font-size:22px;font-weight:600;letter-spacing:1px}
+header p{font-size:13px;opacity:.8;margin-top:6px}
+.controls{max-width:1400px;margin:20px auto 0;padding:0 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search-box{flex:1;min-width:240px;padding:10px 16px;border:1px solid #d0d0d0;border-radius:8px;font-size:15px;outline:none;transition:border-color .2s}
+.search-box:focus{border-color:#1a237e}
+.filter-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.filter-tab{padding:8px 16px;border:1px solid #d0d0d0;border-radius:8px;background:#fff;font-size:13px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.filter-tab:hover{border-color:#1a237e;color:#1a237e}
+.filter-tab.active{background:#1a237e;color:#fff;border-color:#1a237e}
+.filter-tab .count{font-weight:700;margin-left:4px}
+.grid{max-width:1400px;margin:16px auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:transform .2s,box-shadow .2s;cursor:pointer}
+.card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.card-img{width:100%;aspect-ratio:1;object-fit:contain;background:#f8f9fa;padding:8px}
+.card-img.no-img{display:flex;align-items:center;justify-content:center;color:#bbb;font-size:13px;background:#f0f0f0}
+.card-body{padding:12px 14px}
+.card-code{font-size:16px;font-weight:700;color:#1a237e}
+.card-size{font-size:13px;color:#666;margin-top:4px}
+.card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{display:inline-block;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;line-height:1.3}
+.tag-pcd{background:#e8eaf6;color:#283593}
+.tag-weight{background:#e8f5e9;color:#2e7d32}
+.tag-material{background:#fff3e0;color:#e65100}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:200;justify-content:center;align-items:center}
+.modal-overlay.active{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:640px;width:92%;max-height:90vh;overflow:auto;padding:24px;position:relative}
+.modal-img{width:100%;max-height:55vh;object-fit:contain;border-radius:8px;background:#f5f5f5}
+.modal-code{font-size:24px;font-weight:700;color:#1a237e;margin-top:16px;text-align:center}
+.modal-size{font-size:15px;color:#666;margin-top:4px;text-align:center}
+.modal-specs{margin-top:20px;border-top:1px solid #eee;padding-top:16px}
+.modal-specs h3{font-size:14px;color:#999;margin-bottom:12px;text-align:center}
+.spec-table{width:100%;border-collapse:collapse}
+.spec-table tr{border-bottom:1px solid #f0f0f0}
+.spec-table td{padding:10px 12px;font-size:14px}
+.spec-table td:first-child{color:#888;width:100px;white-space:nowrap}
+.spec-table td:last-child{font-weight:600;color:#333}
+.modal .close{position:absolute;top:12px;right:16px;font-size:28px;cursor:pointer;color:#999;background:none;border:none}
+.modal .close:hover{color:#333}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}header h1{font-size:16px}.controls{padding:0 12px}.card-body{padding:8px 10px}.card-code{font-size:14px}.tag{font-size:10px;padding:2px 6px}.modal{padding:16px}.spec-table td{font-size:13px;padding:8px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Beijing LumiCetus Technology Co., Ltd.</h1>
+<p>Forged Wheel Rim Product Catalog</p>
+</header>
+<div class="controls">
+<input type="text" class="search-box" id="search" placeholder="Search models" autocomplete="off">
+<div class="filter-tabs">
+<div class="filter-tab active" data-filter="all">All<span class="count"></span></div>
+<div class="filter-tab" data-filter="has_img">With Image<span class="count"></span></div>
+<div class="filter-tab" data-filter="has_spec">With Specs<span class="count"></span></div>
+<div class="filter-tab" data-filter="no_img">No Image<span class="count"></span></div>
+</div>
+</div>
+<div class="grid" id="grid"></div>
+
+<div class="modal-overlay" id="modal">
+<div class="modal">
+<button class="close" id="modalClose">&times;</button>
+<img class="modal-img" id="modalImg" src="">
+<div class="modal-code" id="modalCode"></div>
+<div class="modal-size" id="modalSize"></div>
+<div class="modal-specs" id="modalSpecs"></div>
+</div>
+</div>
+
+<script>
+let allData=[];
+let filteredData=[];
+let renderedCount=0;
+const PAGE_SIZE=60;
+let currentFilter='all';
+const grid=document.getElementById('grid');
+const search=document.getElementById('search');
+const modal=document.getElementById('modal');
+
+function loadMore(){
+  const end=Math.min(renderedCount+PAGE_SIZE, filteredData.length);
+  for(let i=renderedCount;i<end;i++){
+    const item=filteredData[i];
+    const card=document.createElement('div');
+    card.className='card';
+    card.onclick=(function(it){return function(){openModal(it)}})(item);
+    const imgHtml=item.img
+      ? `<img class="card-img" src="${item.img}" alt="${item.code}" loading="lazy">`
+      : `<div class="card-img no-img">No Image</div>`;
+    card.innerHTML=imgHtml+`<div class="card-body"><div class="card-code">${item.code}</div></div>`;
+    grid.appendChild(card);
+  }
+  renderedCount=end;
+  updateLoadBtn();
+}
+
+function updateLoadBtn(){
+  let btn=document.getElementById('loadMoreBtn');
+  if(filteredData.length<=PAGE_SIZE){
+    if(btn)btn.remove();
+    return;
+  }
+  if(!btn){
+    btn=document.createElement('button');
+    btn.id='loadMoreBtn';
+    btn.style.cssText='display:block;margin:24px auto;padding:12px 32px;border:1px solid #1a237e;background:#fff;color:#1a237e;border-radius:8px;font-size:15px;cursor:pointer;';
+    btn.onmouseover=function(){this.style.background='#1a237e';this.style.color='#fff'};
+    btn.onmouseout=function(){this.style.background='#fff';this.style.color='#1a237e'};
+    grid.parentNode.appendChild(btn);
+  }
+  if(renderedCount>=filteredData.length){
+    btn.textContent=`All ${filteredData.length} products loaded`;
+    btn.disabled=true;
+    btn.style.opacity='0.5';
+  }else{
+    btn.textContent=`Load More (${renderedCount} / ${filteredData.length})`;
+    btn.disabled=false;
+    btn.style.opacity='1';
+    btn.onclick=function(){loadMore()};
+  }
+}
+
+function hasSpec(d){return d.pcd||d.name||d.weight||d.material}
+
+function applyFilters(){
+  const q=search.value.trim().toLowerCase();
+  filteredData=allData.filter(item=>{
+    if(currentFilter==='has_img'&&!item.img)return false;
+    if(currentFilter==='no_img'&&item.img)return false;
+    if(currentFilter==='has_spec'&&!hasSpec(item))return false;
+    if(q&&!item.code.toLowerCase().includes(q))return false;
+    return true;
+  });
+  grid.innerHTML='';
+  renderedCount=0;
+  updateCounts();
+  loadMore();
+}
+
+function updateCounts(){
+  const counts={all:0,has_img:0,has_spec:0,no_img:0};
+  allData.forEach(d=>{
+    counts.all++;
+    if(d.img)counts.has_img++;
+    if(hasSpec(d))counts.has_spec++;
+    if(!d.img)counts.no_img++;
+  });
+  document.querySelectorAll('.filter-tab').forEach(tab=>{
+    const f=tab.dataset.filter;
+    tab.querySelector('.count').textContent=' ('+counts[f]+')';
+  });
+}
+
+function specRow(label,value){return value?'<tr><td>'+label+'</td><td>'+value+'</td></tr>':''}
+
+function openModal(item){
+  document.getElementById('modalImg').src=item.img||'';
+  document.getElementById('modalImg').style.display=item.img?'block':'none';
+  document.getElementById('modalCode').textContent=item.code;
+  document.getElementById('modalSize').textContent=item.size?'Size: '+item.size:'';
+  let rows='';
+  rows+=specRow('Name',item.name);
+  rows+=specRow('PCD',item.pcd);
+  rows+=specRow('Material',item.material);
+  rows+=specRow('Weight',item.weight?item.weight+' kg':null);
+  rows+=specRow('Dimensions',item.dims);
+  rows+=specRow('Tolerance',item.tolerance);
+  const specs=document.getElementById('modalSpecs');
+  if(rows){specs.innerHTML='<h3>Specifications</h3><table class="spec-table">'+rows+'</table>';specs.style.display='block'}
+  else{specs.style.display='none'}
+  modal.classList.add('active');
+}
+
+document.getElementById('modalClose').onclick=function(){modal.classList.remove('active')};
+modal.onclick=function(e){if(e.target===modal)modal.classList.remove('active')};
+document.onkeydown=function(e){if(e.key==='Escape')modal.classList.remove('active')};
+search.addEventListener('input',function(){applyFilters()});
+document.querySelectorAll('.filter-tab').forEach(function(tab){
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.filter-tab').forEach(function(t){t.classList.remove('active')});
+    tab.classList.add('active');
+    currentFilter=tab.dataset.filter;
+    applyFilters();
+  });
+});
+
+fetch('data.json').then(function(r){return r.json()}).then(function(data){
+  allData=data;
+  applyFilters();
+});
+</script>
